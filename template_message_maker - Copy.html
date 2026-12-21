@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Template Message Maker</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Configure Tailwind Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        indigo: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* =========================================================
+           DYNAMIC THEME ENGINE (CSS Custom Properties)
+           ========================================================= */
+        :root,
+        [data-theme="dr-doom"] {
+            --bg-body: #09110e;
+            --bg-header: #101c17;
+            --bg-card: #13221c;
+            --bg-card-header: #172a22;
+            --bg-input: #0c1713;
+            --bg-input-focus: #11201a;
+            --bg-chip: rgba(16, 185, 129, 0.14);
+            --bg-chip-hover: rgba(16, 185, 129, 0.25);
+            --bg-active-tpl: rgba(16, 185, 129, 0.16);
+            --bg-badge: rgba(197, 160, 89, 0.2);
+            --bg-badge-muted: rgba(148, 163, 184, 0.14);
+            --bg-preview-header: rgba(16, 185, 129, 0.1);
+            --bg-modal: #13221c;
+
+            --border-main: #2a4036;
+            --border-subtle: #1f332a;
+            --border-chip: rgba(52, 211, 153, 0.35);
+            --border-active: #34d399;
+
+            --text-main: #eef5f1;
+            --text-muted: #9eb5aa;
+            --text-subtle: #789486;
+            --text-chip: #6ee7b7;
+            --text-badge: #f3d285;
+            --text-accent: #34d399;
+
+            --accent-primary: #10b981;
+            --accent-primary-hover: #059669;
+            --accent-primary-text: #04130d;
+            --accent-ring: rgba(52, 211, 153, 0.28);
+            --accent-flash: rgba(52, 211, 153, 0.3);
+            --accent-dot: #c5a059;
+            --accent-dot-preview: #34d399;
+
+            --copy-bg: rgba(197, 160, 89, 0.18);
+            --copy-bg-hover: rgba(197, 160, 89, 0.3);
+            --copy-text: #f3d285;
+            --scrollbar-thumb: #2d473b;
+        }
+
+        [data-theme="blue-thor"] {
+            --bg-body: #070e1a;
+            --bg-header: #0d192e;
+            --bg-card: #10203a;
+            --bg-card-header: #152847;
+            --bg-input: #091529;
+            --bg-input-focus: #0e1e38;
+            --bg-chip: rgba(56, 189, 248, 0.14);
+            --bg-chip-hover: rgba(56, 189, 248, 0.25);
+            --bg-active-tpl: rgba(56, 189, 248, 0.16);
+            --bg-badge: rgba(56, 189, 248, 0.22);
+            --bg-badge-muted: rgba(148, 163, 184, 0.14);
+            --bg-preview-header: rgba(56, 189, 248, 0.1);
+            --bg-modal: #10203a;
+
+            --border-main: #25406b;
+            --border-subtle: #1c3257;
+            --border-chip: rgba(56, 189, 248, 0.38);
+            --border-active: #38bdf8;
+
+            --text-main: #f0f7ff;
+            --text-muted: #9db8db;
+            --text-subtle: #7393bd;
+            --text-chip: #7dd3fc;
+            --text-badge: #bae6fd;
+            --text-accent: #38bdf8;
+
+            --accent-primary: #0ea5e9;
+            --accent-primary-hover: #0284c7;
+            --accent-primary-text: #041221;
+            --accent-ring: rgba(56, 189, 248, 0.3);
+            --accent-flash: rgba(56, 189, 248, 0.3);
+            --accent-dot: #38bdf8;
+            --accent-dot-preview: #7dd3fc;
+
+            --copy-bg: rgba(56, 189, 248, 0.18);
+            --copy-bg-hover: rgba(56, 189, 248, 0.3);
+            --copy-text: #bae6fd;
+            --scrollbar-thumb: #2b4a7a;
+        }
+
+        [data-theme="steve-nomad"] {
+            --bg-body: #09090b;
+            --bg-header: #121215;
+            --bg-card: #16161a;
+            --bg-card-header: #1c1c22;
+            --bg-input: #0e0e11;
+            --bg-input-focus: #141418;
+            --bg-chip: rgba(212, 212, 216, 0.12);
+            --bg-chip-hover: rgba(212, 212, 216, 0.22);
+            --bg-active-tpl: rgba(228, 228, 231, 0.12);
+            --bg-badge: rgba(228, 228, 231, 0.2);
+            --bg-badge-muted: rgba(113, 113, 122, 0.18);
+            --bg-preview-header: rgba(212, 212, 216, 0.06);
+            --bg-modal: #16161a;
+
+            --border-main: #2e2e36;
+            --border-subtle: #24242b;
+            --border-chip: rgba(161, 161, 170, 0.35);
+            --border-active: #d4d4d8;
+
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --text-subtle: #71717a;
+            --text-chip: #e4e4e7;
+            --text-badge: #f4f4f5;
+            --text-accent: #e4e4e7;
+
+            --accent-primary: #e4e4e7;
+            --accent-primary-hover: #d4d4d8;
+            --accent-primary-text: #09090b;
+            --accent-ring: rgba(212, 212, 216, 0.28);
+            --accent-flash: rgba(212, 212, 216, 0.25);
+            --accent-dot: #a1a1aa;
+            --accent-dot-preview: #e4e4e7;
+
+            --copy-bg: rgba(228, 228, 231, 0.14);
+            --copy-bg-hover: rgba(228, 228, 231, 0.25);
+            --copy-text: #f4f4f5;
+            --scrollbar-thumb: #3f3f46;
+        }
+
+        [data-theme="sentry-gold"] {
+            --bg-body: #110d05;
+            --bg-header: #1a1408;
+            --bg-card: #21190b;
+            --bg-card-header: #29200e;
+            --bg-input: #140f06;
+            --bg-input-focus: #1c1508;
+            --bg-chip: rgba(250, 204, 21, 0.14);
+            --bg-chip-hover: rgba(250, 204, 21, 0.25);
+            --bg-active-tpl: rgba(250, 204, 21, 0.16);
+            --bg-badge: rgba(250, 204, 21, 0.22);
+            --bg-badge-muted: rgba(168, 162, 158, 0.14);
+            --bg-preview-header: rgba(250, 204, 21, 0.1);
+            --bg-modal: #21190b;
+
+            --border-main: #4a3a18;
+            --border-subtle: #382c12;
+            --border-chip: rgba(250, 204, 21, 0.4);
+            --border-active: #facc15;
+
+            --text-main: #fefce8;
+            --text-muted: #d6c598;
+            --text-subtle: #a89668;
+            --text-chip: #fde047;
+            --text-badge: #fef08a;
+            --text-accent: #facc15;
+
+            --accent-primary: #eab308;
+            --accent-primary-hover: #ca8a04;
+            --accent-primary-text: #140f06;
+            --accent-ring: rgba(250, 204, 21, 0.3);
+            --accent-flash: rgba(250, 204, 21, 0.3);
+            --accent-dot: #facc15;
+            --accent-dot-preview: #fde047;
+
+            --copy-bg: rgba(250, 204, 21, 0.18);
+            --copy-bg-hover: rgba(250, 204, 21, 0.3);
+            --copy-text: #fef08a;
+            --scrollbar-thumb: #59461d;
+        }
+
+        [data-theme="loki-god"] {
+            --bg-body: #06120c;
+            --bg-header: #0b1f15;
+            --bg-card: #0f291c;
+            --bg-card-header: #143625;
+            --bg-input: #081810;
+            --bg-input-focus: #0d2419;
+            --bg-chip: rgba(52, 211, 153, 0.13);
+            --bg-chip-hover: rgba(52, 211, 153, 0.24);
+            --bg-active-tpl: rgba(52, 211, 153, 0.15);
+            --bg-badge: rgba(217, 179, 86, 0.22);
+            --bg-badge-muted: rgba(148, 163, 184, 0.14);
+            --bg-preview-header: rgba(217, 179, 86, 0.08);
+            --bg-modal: #0f291c;
+
+            --border-main: #22543d;
+            --border-subtle: #19402e;
+            --border-chip: rgba(217, 179, 86, 0.42);
+            --border-active: #d9b356;
+
+            --text-main: #ecfdf5;
+            --text-muted: #9acbb3;
+            --text-subtle: #6da388;
+            --text-chip: #6ee7b7;
+            --text-badge: #f5d887;
+            --text-accent: #d9b356;
+
+            --accent-primary: #d9b356;
+            --accent-primary-hover: #c29a3b;
+            --accent-primary-text: #06120c;
+            --accent-ring: rgba(217, 179, 86, 0.3);
+            --accent-flash: rgba(52, 211, 153, 0.32);
+            --accent-dot: #34d399;
+            --accent-dot-preview: #d9b356;
+
+            --copy-bg: rgba(52, 211, 153, 0.18);
+            --copy-bg-hover: rgba(52, 211, 153, 0.3);
+            --copy-text: #a7f3d0;
+            --scrollbar-thumb: #276348;
+        }
+
+        [data-theme="scarlet-witch"] {
+            --bg-body: #140709;
+            --bg-header: #1f0b0f;
+            --bg-card: #260f14;
+            --bg-card-header: #301319;
+            --bg-input: #17080b;
+            --bg-input-focus: #210c11;
+            --bg-chip: rgba(244, 63, 94, 0.15);
+            --bg-chip-hover: rgba(244, 63, 94, 0.26);
+            --bg-active-tpl: rgba(244, 63, 94, 0.17);
+            --bg-badge: rgba(244, 63, 94, 0.24);
+            --bg-badge-muted: rgba(168, 162, 158, 0.14);
+            --bg-preview-header: rgba(244, 63, 94, 0.1);
+            --bg-modal: #260f14;
+
+            --border-main: #522029;
+            --border-subtle: #3d181f;
+            --border-chip: rgba(251, 113, 133, 0.4);
+            --border-active: #fb7185;
+
+            --text-main: #fff1f2;
+            --text-muted: #d9a7b0;
+            --text-subtle: #ad7882;
+            --text-chip: #fda4af;
+            --text-badge: #fecdd3;
+            --text-accent: #fb7185;
+
+            --accent-primary: #e11d48;
+            --accent-primary-hover: #be123c;
+            --accent-primary-text: #fff1f2;
+            --accent-ring: rgba(251, 113, 133, 0.32);
+            --accent-flash: rgba(244, 63, 94, 0.32);
+            --accent-dot: #fb7185;
+            --accent-dot-preview: #fda4af;
+
+            --copy-bg: rgba(244, 63, 94, 0.18);
+            --copy-bg-hover: rgba(244, 63, 94, 0.3);
+            --copy-text: #fecdd3;
+            --scrollbar-thumb: #632732;
+        }
+
+        [data-theme="god-emperor-doom"] {
+            --bg-body: #f4f2ec;
+            --bg-header: #ffffff;
+            --bg-card: #fcfbf8;
+            --bg-card-header: #f5f2e9;
+            --bg-input: #ffffff;
+            --bg-input-focus: #ffffff;
+            --bg-chip: rgba(184, 146, 58, 0.12);
+            --bg-chip-hover: rgba(184, 146, 58, 0.22);
+            --bg-active-tpl: rgba(184, 146, 58, 0.14);
+            --bg-badge: rgba(184, 146, 58, 0.2);
+            --bg-badge-muted: rgba(30, 32, 36, 0.08);
+            --bg-preview-header: rgba(184, 146, 58, 0.09);
+            --bg-modal: #fcfbf8;
+
+            --border-main: #d5cfc2;
+            --border-subtle: #e5e0d5;
+            --border-chip: rgba(166, 129, 44, 0.42);
+            --border-active: #b8923a;
+
+            --text-main: #181a1f;
+            --text-muted: #4b5059;
+            --text-subtle: #6e7480;
+            --text-chip: #7d5f1c;
+            --text-badge: #6e5316;
+            --text-accent: #9c7a2a;
+
+            --accent-primary: #b8923a;
+            --accent-primary-hover: #9e7c2e;
+            --accent-primary-text: #ffffff;
+            --accent-ring: rgba(184, 146, 58, 0.28);
+            --accent-flash: rgba(184, 146, 58, 0.26);
+            --accent-dot: #b8923a;
+            --accent-dot-preview: #181a1f;
+
+            --copy-bg: #181a1f;
+            --copy-bg-hover: #2d313a;
+            --copy-text: #f5e6bf;
+            --scrollbar-thumb: #c4bdb0;
+        }
+
+        /* Theme Surface Utility Classes */
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .theme-header {
+            background-color: var(--bg-header);
+            border-color: var(--border-main);
+        }
+        .theme-card {
+            background-color: var(--bg-card);
+            border-color: var(--border-main);
+        }
+        .theme-card-header {
+            background-color: var(--bg-card-header);
+            border-color: var(--border-subtle);
+        }
+        .theme-preview-header {
+            background-color: var(--bg-preview-header);
+            border-color: var(--border-subtle);
+        }
+        .theme-input {
+            background-color: var(--bg-input);
+            border-color: var(--border-main);
+            color: var(--text-main);
+        }
+        .theme-input::placeholder {
+            color: var(--text-subtle);
+        }
+        .theme-input:focus {
+            background-color: var(--bg-input-focus);
+            border-color: var(--border-active);
+            box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+        .theme-btn-primary {
+            background-color: var(--accent-primary);
+            color: var(--accent-primary-text);
+        }
+        .theme-btn-primary:hover {
+            background-color: var(--accent-primary-hover);
+        }
+        .theme-btn-secondary {
+            background-color: var(--bg-input);
+            border-color: var(--border-main);
+            color: var(--text-muted);
+        }
+        .theme-btn-secondary:hover {
+            color: var(--text-main);
+            border-color: var(--border-active);
+        }
+        .theme-btn-copy {
+            background-color: var(--copy-bg);
+            color: var(--copy-text);
+        }
+        .theme-btn-copy:hover {
+            background-color: var(--copy-bg-hover);
+        }
+        .theme-chip {
+            background-color: var(--bg-chip);
+            border-color: var(--border-chip);
+            color: var(--text-chip);
+        }
+        .theme-chip:hover {
+            background-color: var(--bg-chip-hover);
+        }
+        .theme-tpl-active {
+            background-color: var(--bg-active-tpl);
+            border-color: var(--border-active);
+            color: var(--text-main);
+        }
+        .theme-tpl-inactive {
+            background-color: transparent;
+            border-color: transparent;
+            color: var(--text-muted);
+        }
+        .theme-tpl-inactive:hover {
+            background-color: var(--bg-input);
+            color: var(--text-main);
+        }
+        .theme-badge-active {
+            background-color: var(--bg-badge);
+            color: var(--text-badge);
+        }
+        .theme-badge-muted {
+            background-color: var(--bg-badge-muted);
+            color: var(--text-muted);
+        }
+        .theme-text-muted { color: var(--text-muted); }
+        .theme-text-subtle { color: var(--text-subtle); }
+        .theme-border-subtle { border-color: var(--border-subtle); }
+        .theme-dot-editor { background-color: var(--accent-dot); }
+        .theme-dot-preview { background-color: var(--accent-dot-preview); }
+        .theme-modal {
+            background-color: var(--bg-modal);
+            border-color: var(--border-main);
+        }
+        .theme-code {
+            background-color: var(--bg-input);
+            color: var(--text-chip);
+            border: 1px solid var(--border-subtle);
+        }
+        .theme-select {
+            background-color: var(--bg-input);
+            border-color: var(--border-main);
+            color: var(--text-main);
+        }
+        .theme-select:focus {
+            border-color: var(--border-active);
+            box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+        .theme-checkbox {
+            accent-color: var(--accent-primary);
+        }
+
+        /* Subtle highlight animation when the user clicks "Update Message" */
+        @keyframes pulseHighlight {
+            0% { background-color: var(--accent-flash); border-color: var(--border-active); }
+            100% { background-color: var(--bg-input); border-color: var(--border-main); }
+        }
+        .highlight-flash {
+            animation: pulseHighlight 0.8s ease-out;
+        }
+        /* Custom sleek scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Top Navigation Header -->
+    <header class="theme-header border-b sticky top-0 z-20 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl theme-btn-primary flex items-center justify-center shadow-sm shrink-0 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-bold leading-tight truncate">Template Message Maker</h1>
+                    <p class="text-xs theme-text-muted hidden sm:block">Create reusable messages with dynamic placeholders</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                <span id="save-status" class="text-xs font-medium text-emerald-300 bg-emerald-950/60 border border-emerald-500/40 px-2.5 py-1 rounded-full opacity-0 transition-opacity duration-300 hidden md:inline-block">
+                    Saved locally
+                </span>
+                <!-- Theme Switcher Dropdown -->
+                <div class="flex items-center gap-2">
+                    <label for="theme-switcher" class="text-xs font-medium theme-text-muted hidden sm:inline">Theme:</label>
+                    <select id="theme-switcher" aria-label="Select theme" class="theme-select text-xs font-semibold border rounded-xl px-3 py-2 focus:outline-none transition-all cursor-pointer">
+                        <option value="dr-doom">Dr. Doom - Green Latveria</option>
+                        <option value="blue-thor">Blue Thor</option>
+                        <option value="steve-nomad">Steve Rogers Nomad - Black</option>
+                        <option value="sentry-gold">Sentry - Gold and Yellow</option>
+                        <option value="loki-god">Green Loki - God of Stories</option>
+                        <option value="scarlet-witch">Red Scarlet Witch</option>
+                        <option value="god-emperor-doom">God Emperor Doom</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Two-Column Application Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT PANEL: Manage Templates & Editor -->
+            <section class="lg:col-span-5 flex flex-col gap-5">
+                
+                <!-- Template List Card -->
+                <div class="theme-card rounded-2xl border shadow-sm overflow-hidden transition-colors">
+                    <div class="theme-card-header px-5 py-4 border-b flex items-center justify-between">
+                        <h2 class="text-sm font-semibold uppercase tracking-wider">Saved Templates</h2>
+                        <button id="btn-new-template" class="theme-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold active:scale-95 transition-all px-3 py-1.5 rounded-lg shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                            New Template
+                        </button>
+                    </div>
+                    <div id="template-list" class="p-3 flex flex-col gap-1.5 max-h-60 overflow-y-auto">
+                        <!-- Templates will be rendered here via JS -->
+                    </div>
+                </div>
+
+                <!-- Template Editor Card -->
+                <div class="theme-card rounded-2xl border shadow-sm overflow-hidden transition-colors">
+                    <div class="theme-card-header px-5 py-4 border-b flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full theme-dot-editor"></span>
+                            <h2 class="text-sm font-semibold">Template Editor</h2>
+                        </div>
+                        <button id="btn-delete-template" class="inline-flex items-center gap-1 text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/15 px-2.5 py-1 rounded-lg transition-colors" title="Delete current template">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                            Delete
+                        </button>
+                    </div>
+
+                    <div class="p-5 flex flex-col gap-4">
+                        <!-- Template Title Input -->
+                        <div>
+                            <label for="template-title" class="block text-xs font-medium theme-text-muted mb-1.5">Template Name</label>
+                            <input type="text" id="template-title" placeholder="e.g., Delivery Update" 
+                                class="theme-input w-full px-3.5 py-2 text-sm border rounded-xl focus:outline-none transition-all">
+                        </div>
+
+                        <!-- Quick Insert Placeholder Chips -->
+                        <div>
+                            <span class="block text-xs font-medium theme-text-muted mb-2">Quick-insert placeholder:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" data-placeholder="{{person}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{person}}</button>
+                                <button type="button" data-placeholder="{{address}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{address}}</button>
+                                <button type="button" data-placeholder="{{property}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{property}}</button>
+                                <button type="button" data-placeholder="{{date}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{date}}</button>
+                                <button type="button" data-placeholder="{{vendor}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{vendor}}</button>
+                                <button type="button" data-placeholder="{{issue}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{issue}}</button>
+                            </div>
+                        </div>
+
+                        <!-- Template Body Textarea -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="template-body" class="block text-xs font-medium theme-text-muted">Default Message Template</label>
+                                <span class="text-[11px] theme-text-subtle">Use <code class="theme-code px-1 rounded">{{variable}}</code> syntax</span>
+                            </div>
+                            <textarea id="template-body" rows="6" placeholder="Hi {{person}}, your order will arrive at {{address}}..."
+                                class="theme-input w-full px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none transition-all resize-y leading-relaxed"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- RIGHT PANEL: Fill Fields & Live Message Generator -->
+            <section class="lg:col-span-7 flex flex-col gap-5">
+                
+                <!-- Dynamic Inputs Card -->
+                <div class="theme-card rounded-2xl border shadow-sm overflow-hidden transition-colors">
+                    <div class="theme-card-header px-5 py-4 border-b flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-semibold">1. Fill Placeholder Details</h2>
+                            <p class="text-xs theme-text-muted mt-0.5">Detected variables from your active template</p>
+                        </div>
+                        <button id="btn-reset-fields" class="theme-btn-secondary inline-flex items-center gap-1.5 text-xs font-medium border px-3 py-1.5 rounded-lg transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            Reset Fields
+                        </button>
+                    </div>
+
+                    <div class="p-5">
+                        <!-- Dynamic Inputs Grid -->
+                        <div id="dynamic-fields-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Input fields will be dynamically injected here -->
+                        </div>
+
+                        <!-- Action Controls -->
+                        <div class="mt-5 pt-4 border-t theme-border-subtle flex flex-wrap items-center justify-between gap-3">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                <input type="checkbox" id="toggle-live-preview" checked class="theme-checkbox w-4 h-4 rounded">
+                                <span class="text-xs font-medium theme-text-muted">Auto-update preview as I type</span>
+                            </label>
+                            <button id="btn-update-message" class="theme-btn-primary inline-flex items-center gap-2 text-sm font-semibold active:scale-95 transition-all px-5 py-2.5 rounded-xl shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                </svg>
+                                Update Message
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output / Live Preview Card -->
+                <div class="theme-card rounded-2xl border shadow-sm overflow-hidden flex flex-col transition-colors">
+                    <div class="theme-preview-header px-5 py-4 border-b flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full theme-dot-preview"></span>
+                            <h2 class="text-sm font-semibold">2. Generated Message Preview</h2>
+                        </div>
+                        <button id="btn-copy-message" class="theme-btn-copy inline-flex items-center gap-1.5 text-xs font-semibold active:scale-95 transition-all px-3.5 py-1.5 rounded-lg">
+                            <svg id="copy-icon" xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                            </svg>
+                            <span id="copy-text">Copy Message</span>
+                        </button>
+                    </div>
+
+                    <div class="p-5">
+                        <!-- Tone Rephraser Toolbar -->
+                        <div class="mb-4 pb-4 border-b theme-border-subtle flex flex-wrap items-center justify-between gap-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label for="tone-select" class="text-xs font-semibold theme-text-muted">Tone:</label>
+                                <select id="tone-select" aria-label="Select rephrase tone" class="theme-select text-xs font-medium border rounded-xl px-3 py-1.5 focus:outline-none transition-all cursor-pointer">
+                                    <option value="warm-professional">Warm &amp; Professional</option>
+                                    <option value="short-casual">Short &amp; Casual</option>
+                                    <option value="formal">Formal</option>
+                                    <option value="friendly-upbeat">Friendly &amp; Upbeat</option>
+                                    <option value="dr-doom">Dr. Doom Royal</option>
+                                </select>
+                                <button id="btn-rephrase" type="button" class="theme-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold active:scale-95 transition-all px-3.5 py-1.5 rounded-xl shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                                    </svg>
+                                    <span id="rephrase-btn-text">Rephrase</span>
+                                </button>
+                                <button id="btn-revert-preview" type="button" class="theme-btn-secondary hidden inline-flex items-center gap-1 text-xs font-medium border px-2.5 py-1.5 rounded-xl transition-colors" title="Restore original template preview">
+                                    Revert
+                                </button>
+                            </div>
+                            <button id="btn-open-ai-settings" type="button" class="theme-btn-secondary inline-flex items-center gap-1.5 text-[11px] font-medium border px-2.5 py-1.5 rounded-xl transition-colors" title="Configure optional Gemini API key for AI rephrasing">
+                                <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                <span id="ai-status-label">Rule-based</span>
+                            </button>
+                        </div>
+
+                        <div id="message-preview" class="theme-input w-full min-h-[160px] p-4 rounded-xl border text-sm whitespace-pre-wrap leading-relaxed transition-colors">
+                            <!-- Generated message appears here -->
+                        </div>
+                        <p id="rephrase-feedback" class="text-[11px] theme-text-subtle mt-2 min-h-[16px]"></p>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Optional Gemini API Key Modal (Stored locally in browser only) -->
+    <div id="ai-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="theme-modal rounded-2xl max-w-md w-full p-6 shadow-xl border">
+            <h3 class="text-base font-bold">Optional AI Rephrasing (Gemini)</h3>
+            <p class="text-xs theme-text-muted mt-1.5 leading-relaxed">
+                Leave blank to use the free, instant <strong>rule-based</strong> tone swapper. Add your own Gemini API key to enable true AI rephrasing. Your key is stored only in this browser's <code class="theme-code px-1 rounded">localStorage</code> and never hardcoded.
+            </p>
+            <div class="mt-4">
+                <label for="ai-api-key-input" class="block text-xs font-semibold theme-text-muted mb-1.5">Gemini API Key</label>
+                <input type="password" id="ai-api-key-input" placeholder="AIza..." class="theme-input w-full px-3.5 py-2 text-sm border rounded-xl focus:outline-none transition-all">
+            </div>
+            <div class="mt-5 flex items-center justify-between gap-2">
+                <button id="ai-modal-clear" type="button" class="text-xs font-medium text-rose-400 hover:text-rose-300 transition-colors">Clear Key</button>
+                <div class="flex items-center gap-2">
+                    <button id="ai-modal-cancel" type="button" class="theme-btn-secondary border px-4 py-2 text-xs font-semibold rounded-xl transition-colors">Cancel</button>
+                    <button id="ai-modal-save" type="button" class="theme-btn-primary px-4 py-2 text-xs font-semibold rounded-xl shadow-sm transition-colors">Save Key</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom In-App Confirmation Modal (No browser confirm/alert) -->
+    <div id="delete-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="theme-modal rounded-2xl max-w-sm w-full p-6 shadow-xl border">
+            <h3 class="text-base font-bold">Delete Template?</h3>
+            <p class="text-sm theme-text-muted mt-1.5">Are you sure you want to delete this template? This action cannot be undone.</p>
+            <div class="mt-5 flex items-center justify-end gap-2.5">
+                <button id="modal-cancel" class="theme-btn-secondary border px-4 py-2 text-xs font-semibold rounded-xl transition-colors">Cancel</button>
+                <button id="modal-confirm" class="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition-colors">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Template Message Maker Application Logic
+         * Persists templates and selected theme in localStorage and dynamically binds {{placeholders}}.
+         */
+        const STORAGE_KEY = 'template_message_maker_v1';
+        const STATE_STORAGE_KEY = 'template_message_maker_state_v1';
+        const THEME_STORAGE_KEY = 'template_message_maker_theme_v1';
+        const AI_KEY_STORAGE_KEY = 'template_message_maker_ai_key_v1';
+        const DEFAULT_THEME = 'dr-doom';
+
+        const TONE_LABELS = {
+            'warm-professional': 'Warm & Professional',
+            'short-casual': 'Short & Casual',
+            'formal': 'Formal',
+            'friendly-upbeat': 'Friendly & Upbeat',
+            'dr-doom': 'Dr. Doom Royal'
+        };
+
+        // Rule-based phrase swap dictionaries for instant, offline tone transformation
+        const TONE_RULES = {
+            'warm-professional': [
+                [/\bThank you for your messages while I was away\b/gi, 'Thanks for reaching out while I was away'],
+                [/\bCan you let us know if you were able to successfully schedule\b/gi, 'Could you let us know if you were able to get scheduled'],
+                [/\bJust letting you know\b/gi, 'Just a quick note to let you know'],
+                [/\bPlease reply if\b/gi, 'Please feel free to reply if'],
+                [/\bHi\s+/g, 'Hi '],
+                [/\bThank you!\b/gi, 'Thank you!']
+            ],
+            'short-casual': [
+                [/\bThank you for your messages while I was away\b/gi, 'Thanks for your messages while I was out'],
+                [/\bCan you let us know if you were able to successfully schedule\b/gi, 'Were you able to get scheduled'],
+                [/\bJust letting you know that\b/gi, 'Quick heads-up:'],
+                [/\bAs promised, I'm following up on behalf of\b/gi, 'Following up for'],
+                [/\bPlease reply if you need to adjust\b/gi, 'Let me know if you need to change'],
+                [/\bLooking forward to your reply!\b/gi, 'Talk soon!'],
+                [/\bThank you!\b/gi, 'Thanks!']
+            ],
+            'formal': [
+                [/\bHi\b/g, 'Dear'],
+                [/\bHello\b/g, 'Dear'],
+                [/\bThanks for\b/gi, 'Thank you for'],
+                [/\bwhile I was away\b/gi, 'while I was out of the office'],
+                [/\bCan you let us know if you were able to successfully schedule\b/gi, 'When you have a moment, please let us know if you were able to confirm a time'],
+                [/\bJust letting you know that\b/gi, 'Please be advised that'],
+                [/\bPlease reply if\b/gi, 'Kindly let us know if'],
+                [/\bThank you!\b/gi, 'Best regards,']
+            ],
+            'friendly-upbeat': [
+                [/\bThank you for your messages\b/gi, 'So appreciate your messages'],
+                [/\bCan you let us know if you were able to\b/gi, 'Would love to know if you were able to'],
+                [/\bJust letting you know that\b/gi, 'Happy to share that'],
+                [/\bPlease reply if\b/gi, 'Just drop us a reply if'],
+                [/\bLooking forward to your reply!\b/gi, "Can't wait to hear from you!"],
+                [/\bThank you!\b/gi, 'Thanks so much!']
+            ],
+            'dr-doom': [
+                [/\bHi\b/g, 'Greetings,'],
+                [/\bHello\b/g, 'Greetings,'],
+                [/\bThank you for your messages while I was away\b/gi, 'Doom acknowledges your messages sent during my absence from Latveria'],
+                [/\bCan you let us know if you were able to successfully schedule\b/gi, 'Report to us whether you have secured an appointment'],
+                [/\bJust letting you know that\b/gi, 'Be informed that'],
+                [/\bPlease reply if\b/gi, 'Speak at once should'],
+                [/\bThank you!\b/gi, 'Doom has spoken.']
+            ]
+        };
+
+        // Pre-loaded starter templates
+        const DEFAULT_TEMPLATES = [
+            {
+                id: 'tpl-delivery',
+                title: 'Delivery / Pickup Update',
+                body: `Hi {{person}},\n\nJust letting you know that your delivery is scheduled to arrive at {{address}} around {{time}}.\n\nPlease reply if you need to adjust the drop-off instructions. Thank you!`
+            },
+            {
+                id: 'tpl-followup',
+                title: 'Client Follow-up',
+                body: `Hello {{person}},\n\nIt was great connecting regarding {{topic}}. As promised, I'm following up on behalf of {{company}} to see if you have any questions or would like to move forward.\n\nLooking forward to your reply!`
+            }
+        ];
+
+        // Application State
+        let state = {
+            templates: [],
+            activeId: null,
+            fieldValues: {}, // Stores current input values keyed by placeholder name
+            livePreview: true
+        };
+
+        // DOM Elements
+        const els = {
+            themeSwitcher: document.getElementById('theme-switcher'),
+            templateList: document.getElementById('template-list'),
+            btnNew: document.getElementById('btn-new-template'),
+            btnDelete: document.getElementById('btn-delete-template'),
+            titleInput: document.getElementById('template-title'),
+            bodyInput: document.getElementById('template-body'),
+            dynamicFields: document.getElementById('dynamic-fields-container'),
+            btnReset: document.getElementById('btn-reset-fields'),
+            toggleLive: document.getElementById('toggle-live-preview'),
+            btnUpdate: document.getElementById('btn-update-message'),
+            previewBox: document.getElementById('message-preview'),
+            btnCopy: document.getElementById('btn-copy-message'),
+            copyText: document.getElementById('copy-text'),
+            saveStatus: document.getElementById('save-status'),
+            deleteModal: document.getElementById('delete-modal'),
+            modalCancel: document.getElementById('modal-cancel'),
+            modalConfirm: document.getElementById('modal-confirm'),
+            chips: document.querySelectorAll('.chip-btn'),
+            toneSelect: document.getElementById('tone-select'),
+            btnRephrase: document.getElementById('btn-rephrase'),
+            rephraseBtnText: document.getElementById('rephrase-btn-text'),
+            btnRevert: document.getElementById('btn-revert-preview'),
+            rephraseFeedback: document.getElementById('rephrase-feedback'),
+            btnOpenAiSettings: document.getElementById('btn-open-ai-settings'),
+            aiStatusDot: document.getElementById('ai-status-dot'),
+            aiStatusLabel: document.getElementById('ai-status-label'),
+            aiModal: document.getElementById('ai-modal'),
+            aiApiKeyInput: document.getElementById('ai-api-key-input'),
+            aiModalSave: document.getElementById('ai-modal-save'),
+            aiModalCancel: document.getElementById('ai-modal-cancel'),
+            aiModalClear: document.getElementById('ai-modal-clear')
+        };
+
+        let saveTimeout = null;
+        let lastOriginalPreview = '';
+
+        // Initialize app
+        function init() {
+            loadTheme();
+            loadFromStorage();
+            updateAiStatusBadge();
+            bindEvents();
+            renderAll();
+        }
+
+        // Helper: read optional Gemini API key from localStorage
+        function getAiApiKey() {
+            try {
+                return (localStorage.getItem(AI_KEY_STORAGE_KEY) || '').trim();
+            } catch (err) {
+                return '';
+            }
+        }
+
+        // Update badge showing whether AI or Rule-based mode is active
+        function updateAiStatusBadge() {
+            const hasKey = Boolean(getAiApiKey());
+            if (hasKey) {
+                els.aiStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                els.aiStatusLabel.textContent = 'AI Ready';
+            } else {
+                els.aiStatusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                els.aiStatusLabel.textContent = 'Rule-based';
+            }
+        }
+
+        // Rule-based fallback rephraser that preserves {{placeholders}}
+        function rephraseRuleBased(text, toneKey) {
+            const rules = TONE_RULES[toneKey] || [];
+            let updated = text;
+            rules.forEach(([pattern, replacement]) => {
+                updated = updated.replace(pattern, replacement);
+            });
+            return updated;
+        }
+
+        // Optional Gemini API rephraser with exponential backoff
+        async function rephraseWithGemini(text, toneKey, apiKey) {
+            const toneName = TONE_LABELS[toneKey] || toneKey;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const payload = {
+                systemInstruction: {
+                    parts: [{
+                        text: `Rephrase the user's message to match a "${toneName}" tone. Preserve all {{placeholders}} verbatim without removing or renaming them. Return only the rephrased message text.`
+                    }]
+                },
+                contents: [{ parts: [{ text }] }]
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        if (response.status === 429 && attempt < delays.length) {
+                            await new Promise(r => setTimeout(r, delays[attempt]));
+                            continue;
+                        }
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    const result = await response.json();
+                    const output = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!output) throw new Error('Empty AI response');
+                    return output.trim();
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+        }
+
+        // Main Rephrase handler (uses AI if key exists, otherwise instant rule-based fallback)
+        async function handleRephrase() {
+            const currentText = els.previewBox.textContent.trim();
+            if (!currentText) return;
+
+            const toneKey = els.toneSelect.value;
+            const apiKey = getAiApiKey();
+            lastOriginalPreview = currentText;
+
+            els.btnRephrase.disabled = true;
+            els.rephraseBtnText.textContent = apiKey ? 'Rephrasing...' : 'Applying...';
+            els.rephraseFeedback.textContent = '';
+
+            try {
+                if (apiKey) {
+                    const aiResult = await rephraseWithGemini(currentText, toneKey, apiKey);
+                    els.previewBox.textContent = aiResult;
+                    els.rephraseFeedback.textContent = `Rephrased with Gemini AI (${TONE_LABELS[toneKey]}).`;
+                } else {
+                    const localResult = rephraseRuleBased(currentText, toneKey);
+                    els.previewBox.textContent = localResult;
+                    els.rephraseFeedback.textContent = localResult === currentText
+                        ? 'No matching phrase rules found. Add an optional AI key for full rephrasing.'
+                        : `Applied rule-based tone: ${TONE_LABELS[toneKey]}.`;
+                }
+                els.btnRevert.classList.remove('hidden');
+                els.previewBox.classList.remove('highlight-flash');
+                void els.previewBox.offsetWidth;
+                els.previewBox.classList.add('highlight-flash');
+            } catch (err) {
+                const fallback = rephraseRuleBased(currentText, toneKey);
+                els.previewBox.textContent = fallback;
+                els.btnRevert.classList.remove('hidden');
+                els.rephraseFeedback.textContent = `AI unavailable — used rule-based fallback (${TONE_LABELS[toneKey]}).`;
+            } finally {
+                els.btnRephrase.disabled = false;
+                els.rephraseBtnText.textContent = 'Rephrase';
+            }
+        }
+
+        // Load and apply saved theme (defaults to Dr. Doom - Green Latveria)
+        function loadTheme() {
+            let savedTheme = DEFAULT_THEME;
+            try {
+                savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || DEFAULT_THEME;
+            } catch (err) {
+                console.error('Failed to load theme:', err);
+            }
+            applyTheme(savedTheme, false);
+        }
+
+        // Apply theme attribute to document root and optionally persist
+        function applyTheme(themeKey, persist = true) {
+            document.documentElement.setAttribute('data-theme', themeKey);
+            if (els.themeSwitcher) {
+                els.themeSwitcher.value = themeKey;
+            }
+            if (persist) {
+                try {
+                    localStorage.setItem(THEME_STORAGE_KEY, themeKey);
+                } catch (err) {
+                    console.error('Failed to save theme:', err);
+                }
+            }
+        }
+
+        // Helper: get currently active template object
+        function getActiveTemplate() {
+            return state.templates.find(t => t.id === state.activeId) || null;
+        }
+
+        // Extract unique {{placeholder}} names from a string
+        function extractPlaceholders(text) {
+            const regex = /\{\{\s*([a-zA-Z0-9_ -]+?)\s*\}\}/g;
+            const found = [];
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                const name = match[1].trim();
+                if (name && !found.includes(name)) {
+                    found.push(name);
+                }
+            }
+            return found;
+        }
+
+        // Render template selector list
+        function renderTemplateList() {
+            els.templateList.innerHTML = '';
+            state.templates.forEach(tpl => {
+                const isActive = tpl.id === state.activeId;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-left px-3.5 py-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 ${
+                    isActive
+                        ? 'theme-tpl-active font-semibold shadow-sm'
+                        : 'theme-tpl-inactive font-medium'
+                }`;
+                
+                const titleSpan = document.createElement('span');
+                titleSpan.className = 'text-sm truncate';
+                titleSpan.textContent = tpl.title.trim() || 'Untitled Template';
+                
+                const count = extractPlaceholders(tpl.body).length;
+                const badge = document.createElement('span');
+                badge.className = `text-[11px] px-2 py-0.5 rounded-full shrink-0 ${
+                    isActive ? 'theme-badge-active' : 'theme-badge-muted'
+                }`;
+                badge.textContent = `${count} var${count === 1 ? '' : 's'}`;
+
+                btn.appendChild(titleSpan);
+                btn.appendChild(badge);
+                btn.addEventListener('click', () => {
+                    state.activeId = tpl.id;
+                    saveToStorage();
+                    renderAll();
+                });
+
+                els.templateList.appendChild(btn);
+            });
+        }
+
+        // Render the editor inputs for the active template
+        function renderEditor() {
+            const active = getActiveTemplate();
+            if (!active) {
+                els.titleInput.value = '';
+                els.bodyInput.value = '';
+                els.titleInput.disabled = true;
+                els.bodyInput.disabled = true;
+                els.btnDelete.disabled = true;
+                return;
+            }
+            els.titleInput.disabled = false;
+            els.bodyInput.disabled = false;
+            els.btnDelete.disabled = state.templates.length <= 1;
+            els.titleInput.value = active.title;
+            els.bodyInput.value = active.body;
+        }
+
+        // Render dynamic input fields for detected {{placeholders}}
+        function renderDynamicFields() {
+            const active = getActiveTemplate();
+            els.dynamicFields.innerHTML = '';
+
+            if (!active) return;
+
+            const placeholders = extractPlaceholders(active.body);
+
+            if (placeholders.length === 0) {
+                els.dynamicFields.innerHTML = `
+                    <div class="col-span-full text-center py-6 px-4 rounded-xl border border-dashed theme-border-subtle">
+                        <p class="text-sm theme-text-muted">No placeholders detected in this template.</p>
+                        <p class="text-xs theme-text-subtle mt-1">Add variables like <code class="theme-code px-1 rounded">{{person}}</code> or click a quick-insert chip on the left.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            placeholders.forEach(name => {
+                const wrapper = document.createElement('div');
+                
+                const label = document.createElement('label');
+                label.className = 'block text-xs font-semibold theme-text-muted mb-1.5 capitalize';
+                label.textContent = name.replace(/[_-]/g, ' ');
+                label.setAttribute('for', `field-${name}`);
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `field-${name}`;
+                input.value = state.fieldValues[name] || '';
+                input.placeholder = `Enter ${name}...`;
+                input.className = 'theme-input w-full px-3.5 py-2 text-sm border rounded-xl focus:outline-none transition-all';
+
+                input.addEventListener('input', (e) => {
+                    state.fieldValues[name] = e.target.value;
+                    saveToStorage();
+                    if (state.livePreview) {
+                        updatePreview(false);
+                    }
+                });
+
+                wrapper.appendChild(label);
+                wrapper.appendChild(input);
+                els.dynamicFields.appendChild(wrapper);
+            });
+        }
+
+        // Replace placeholders and render message preview
+        function updatePreview(shouldFlash = false) {
+            const active = getActiveTemplate();
+            if (!active) {
+                els.previewBox.textContent = '';
+                return;
+            }
+
+            const result = active.body.replace(/\{\{\s*([a-zA-Z0-9_ -]+?)\s*\}\}/g, (match, rawName) => {
+                const key = rawName.trim();
+                const val = state.fieldValues[key];
+                return val && val.trim() !== '' ? val : match;
+            });
+
+            els.previewBox.textContent = result;
+            els.btnRevert.classList.add('hidden');
+            els.rephraseFeedback.textContent = '';
+
+            if (shouldFlash) {
+                els.previewBox.classList.remove('highlight-flash');
+                void els.previewBox.offsetWidth; // Force reflow to restart animation
+                els.previewBox.classList.add('highlight-flash');
+            }
+        }
+
+        // Full UI re-render
+        function renderAll() {
+            renderTemplateList();
+            renderEditor();
+            renderDynamicFields();
+            updatePreview(false);
+        }
+
+        // Insert text at the current cursor position in the template editor
+        function insertAtCursor(textarea, text) {
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const before = textarea.value.substring(0, start);
+            const after = textarea.value.substring(end, textarea.value.length);
+            textarea.value = before + text + after;
+            textarea.selectionStart = textarea.selectionEnd = start + text.length;
+            textarea.focus();
+
+            // Trigger state update
+            const active = getActiveTemplate();
+            if (active) {
+                active.body = textarea.value;
+                saveToStorage();
+                renderTemplateList();
+                renderDynamicFields();
+                if (state.livePreview) updatePreview(false);
+            }
+        }
+
+        // Copy text to clipboard safely using execCommand fallback
+        function copyToClipboard(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                els.copyText.textContent = 'Copied!';
+                setTimeout(() => {
+                    els.copyText.textContent = 'Copy Message';
+                }, 1800);
+            } catch (err) {
+                console.error('Copy failed:', err);
+            } finally {
+                document.body.removeChild(temp);
+            }
+        }
+
+        // Attach Event Listeners
+        function bindEvents() {
+            // Theme switcher dropdown
+            els.themeSwitcher.addEventListener('change', (e) => {
+                applyTheme(e.target.value, true);
+            });
+
+            // Create new template
+            els.btnNew.addEventListener('click', () => {
+                const newTpl = {
+                    id: 'tpl-' + Date.now(),
+                    title: 'New Template',
+                    body: 'Hi {{person}},\n\nYour update for {{date}} is ready.'
+                };
+                state.templates.unshift(newTpl);
+                state.activeId = newTpl.id;
+                saveToStorage();
+                renderAll();
+                els.titleInput.focus();
+                els.titleInput.select();
+            });
+
+            // Open delete confirmation modal
+            els.btnDelete.addEventListener('click', () => {
+                if (state.templates.length <= 1) return;
+                els.deleteModal.classList.remove('hidden');
+                els.deleteModal.classList.add('flex');
+            });
+
+            els.modalCancel.addEventListener('click', () => {
+                els.deleteModal.classList.add('hidden');
+                els.deleteModal.classList.remove('flex');
+            });
+
+            els.modalConfirm.addEventListener('click', () => {
+                state.templates = state.templates.filter(t => t.id !== state.activeId);
+                state.activeId = state.templates[0]?.id || null;
+                saveToStorage();
+                renderAll();
+                els.deleteModal.classList.add('hidden');
+                els.deleteModal.classList.remove('flex');
+            });
+
+            // Edit template title
+            els.titleInput.addEventListener('input', (e) => {
+                const active = getActiveTemplate();
+                if (!active) return;
+                active.title = e.target.value;
+                saveToStorage();
+                renderTemplateList();
+            });
+
+            // Edit template body
+            els.bodyInput.addEventListener('input', (e) => {
+                const active = getActiveTemplate();
+                if (!active) return;
+                active.body = e.target.value;
+                saveToStorage();
+                renderTemplateList();
+                renderDynamicFields();
+                if (state.livePreview) updatePreview(false);
+            });
+
+            // Quick-insert chips
+            els.chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const ph = chip.getAttribute('data-placeholder');
+                    if (ph && !els.bodyInput.disabled) {
+                        insertAtCursor(els.bodyInput, ph);
+                    }
+                });
+            });
+
+            // Reset input fields
+            els.btnReset.addEventListener('click', () => {
+                state.fieldValues = {};
+                saveToStorage();
+                renderDynamicFields();
+                updatePreview(true);
+            });
+
+            // Toggle live preview
+            els.toggleLive.addEventListener('change', (e) => {
+                state.livePreview = e.target.checked;
+                saveToStorage();
+                if (state.livePreview) updatePreview(false);
+            });
+
+            // Explicit Update Message button
+            els.btnUpdate.addEventListener('click', () => {
+                updatePreview(true);
+            });
+
+            // Copy generated message
+            els.btnCopy.addEventListener('click', () => {
+                copyToClipboard(els.previewBox.textContent);
+            });
+
+            // Tone Rephraser & Revert
+            els.btnRephrase.addEventListener('click', handleRephrase);
+            els.btnRevert.addEventListener('click', () => {
+                if (lastOriginalPreview) {
+                    els.previewBox.textContent = lastOriginalPreview;
+                } else {
+                    updatePreview(false);
+                }
+                els.btnRevert.classList.add('hidden');
+                els.rephraseFeedback.textContent = 'Restored original message.';
+            });
+
+            // Optional Gemini API Key Modal
+            els.btnOpenAiSettings.addEventListener('click', () => {
+                els.aiApiKeyInput.value = getAiApiKey();
+                els.aiModal.classList.remove('hidden');
+                els.aiModal.classList.add('flex');
+            });
+            els.aiModalCancel.addEventListener('click', () => {
+                els.aiModal.classList.add('hidden');
+                els.aiModal.classList.remove('flex');
+            });
+            els.aiModalClear.addEventListener('click', () => {
+                try { localStorage.removeItem(AI_KEY_STORAGE_KEY); } catch (err) {}
+                els.aiApiKeyInput.value = '';
+                updateAiStatusBadge();
+                els.aiModal.classList.add('hidden');
+                els.aiModal.classList.remove('flex');
+            });
+            els.aiModalSave.addEventListener('click', () => {
+                const key = els.aiApiKeyInput.value.trim();
+                try {
+                    if (key) {
+                        localStorage.setItem(AI_KEY_STORAGE_KEY, key);
+                    } else {
+                        localStorage.removeItem(AI_KEY_STORAGE_KEY);
+                    }
+                } catch (err) {}
+                updateAiStatusBadge();
+                els.aiModal.classList.add('hidden');
+                els.aiModal.classList.remove('flex');
+            });
+        }
+
+        // Start the app
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        state.templates = parsed;
+                        state.activeId = parsed[0].id;
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to load templates from storage:', err);
+            }
+
+            if (state.templates.length === 0) {
+                state.templates = DEFAULT_TEMPLATES.map(t => ({ ...t }));
+                state.activeId = state.templates[0].id;
+            }
+
+            // Restore workspace state (active template, filled fields, live preview toggle)
+            try {
+                const rawState = localStorage.getItem(STATE_STORAGE_KEY);
+                if (rawState) {
+                    const savedState = JSON.parse(rawState);
+                    if (savedState.activeId && state.templates.some(t => t.id === savedState.activeId)) {
+                        state.activeId = savedState.activeId;
+                    }
+                    if (savedState.fieldValues && typeof savedState.fieldValues === 'object') {
+                        state.fieldValues = savedState.fieldValues;
+                    }
+                    if (typeof savedState.livePreview === 'boolean') {
+                        state.livePreview = savedState.livePreview;
+                        if (els.toggleLive) els.toggleLive.checked = state.livePreview;
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to load workspace state from storage:', err);
+            }
+        }
+
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.templates));
+                localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify({
+                    activeId: state.activeId,
+                    fieldValues: state.fieldValues,
+                    livePreview: state.livePreview
+                }));
+                if (els.saveStatus) {
+                    els.saveStatus.classList.remove('opacity-0');
+                    clearTimeout(saveTimeout);
+                    saveTimeout = setTimeout(() => {
+                        els.saveStatus.classList.add('opacity-0');
+                    }, 1500);
+                }
+            } catch (err) {
+                console.error('Failed to save templates to storage:', err);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
