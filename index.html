@@ -645,16 +645,13 @@
                                     Revert
                                 </button>
                             </div>
-                            <button id="btn-open-ai-settings" type="button" class="theme-btn-secondary inline-flex items-center gap-1.5 text-[11px] font-medium border px-2.5 py-1.5 rounded-xl transition-colors" title="Configure optional Gemini API key for AI rephrasing">
+                            <button id="btn-open-ai-settings" type="button" class="theme-btn-secondary inline-flex items-center gap-1.5 text-xs font-medium border px-3 py-1.5 rounded-xl transition-colors" title="Configure optional AI API key">
                                 <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
                                 <span id="ai-status-label">Rule-based</span>
                             </button>
                         </div>
-
-                        <div id="message-preview" class="theme-input w-full min-h-[160px] p-4 rounded-xl border text-sm whitespace-pre-wrap leading-relaxed transition-colors">
-                            <!-- Generated message appears here -->
-                        </div>
-                        <p id="rephrase-feedback" class="text-[11px] theme-text-subtle mt-2 min-h-[16px]"></p>
+                        <div id="message-preview" class="theme-input w-full min-h-[160px] p-4 rounded-xl border text-sm whitespace-pre-wrap leading-relaxed transition-colors"></div>
+                        <p id="rephrase-feedback" class="text-[11px] theme-text-subtle mt-2.5 min-h-[16px]"></p>
                     </div>
                 </div>
 
@@ -662,16 +659,26 @@
         </div>
     </main>
 
-    <!-- Optional Gemini API Key Modal (Stored locally in browser only) -->
+    <!-- Optional AI API Key Modal (Stored locally in browser only) -->
     <div id="ai-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="theme-modal rounded-2xl max-w-md w-full p-6 shadow-xl border">
-            <h3 class="text-base font-bold">Optional AI Rephrasing (Gemini)</h3>
+            <h3 class="text-base font-bold">Optional AI Rephrasing</h3>
             <p class="text-xs theme-text-muted mt-1.5 leading-relaxed">
-                Leave blank to use the free, instant <strong>rule-based</strong> tone swapper. Add your own Gemini API key to enable true AI rephrasing. Your key is stored only in this browser's <code class="theme-code px-1 rounded">localStorage</code> and never hardcoded.
+                Choose your preferred AI provider and paste your API key. Leave blank to use the free, instant <strong>rule-based</strong> tone swapper. Keys are stored only in this browser's <code class="theme-code px-1 rounded">localStorage</code> and never hardcoded.
             </p>
-            <div class="mt-4">
-                <label for="ai-api-key-input" class="block text-xs font-semibold theme-text-muted mb-1.5">Gemini API Key</label>
-                <input type="password" id="ai-api-key-input" placeholder="AIza..." class="theme-input w-full px-3.5 py-2 text-sm border rounded-xl focus:outline-none transition-all">
+            <div class="mt-4 flex flex-col gap-3">
+                <div>
+                    <label for="ai-provider-select" class="block text-xs font-semibold theme-text-muted mb-1.5">AI Provider</label>
+                    <select id="ai-provider-select" class="theme-select w-full px-3.5 py-2 text-sm border rounded-xl focus:outline-none transition-all cursor-pointer">
+                        <option value="gemini">Gemini (Google)</option>
+                        <option value="openai">ChatGPT (OpenAI)</option>
+                        <option value="claude">Claude (Anthropic)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="ai-api-key-input" id="ai-api-key-label" class="block text-xs font-semibold theme-text-muted mb-1.5">Gemini API Key</label>
+                    <input type="password" id="ai-api-key-input" placeholder="AIza..." class="theme-input w-full px-3.5 py-2 text-sm border rounded-xl focus:outline-none transition-all">
+                </div>
             </div>
             <div class="mt-5 flex items-center justify-between gap-2">
                 <button id="ai-modal-clear" type="button" class="text-xs font-medium text-rose-400 hover:text-rose-300 transition-colors">Clear Key</button>
@@ -703,15 +710,16 @@
         const STORAGE_KEY = 'template_message_maker_v1';
         const STATE_STORAGE_KEY = 'template_message_maker_state_v1';
         const THEME_STORAGE_KEY = 'template_message_maker_theme_v1';
+        const AI_PROVIDER_STORAGE_KEY = 'template_message_maker_ai_provider_v1';
         const AI_KEY_STORAGE_KEY = 'template_message_maker_ai_key_v1';
+        const OPENAI_KEY_STORAGE_KEY = 'template_message_maker_openai_key_v1';
+        const CLAUDE_KEY_STORAGE_KEY = 'template_message_maker_claude_key_v1';
         const DEFAULT_THEME = 'dr-doom';
 
-        const TONE_LABELS = {
-            'warm-professional': 'Warm & Professional',
-            'short-casual': 'Short & Casual',
-            'formal': 'Formal',
-            'friendly-upbeat': 'Friendly & Upbeat',
-            'dr-doom': 'Dr. Doom Royal'
+        const AI_PROVIDERS = {
+            gemini: { label: 'Gemini', keyLabel: 'Gemini API Key', placeholder: 'AIza...', storageKey: AI_KEY_STORAGE_KEY },
+            openai: { label: 'ChatGPT', keyLabel: 'OpenAI API Key', placeholder: 'sk-...', storageKey: OPENAI_KEY_STORAGE_KEY },
+            claude: { label: 'Claude', keyLabel: 'Anthropic API Key', placeholder: 'sk-ant-...', storageKey: CLAUDE_KEY_STORAGE_KEY }
         };
 
         // Rule-based phrase swap dictionaries for instant, offline tone transformation
@@ -813,43 +821,117 @@
             aiStatusDot: document.getElementById('ai-status-dot'),
             aiStatusLabel: document.getElementById('ai-status-label'),
             aiModal: document.getElementById('ai-modal'),
+            aiProviderSelect: document.getElementById('ai-provider-select'),
+            aiApiKeyLabel: document.getElementById('ai-api-key-label'),
             aiApiKeyInput: document.getElementById('ai-api-key-input'),
             aiModalSave: document.getElementById('ai-modal-save'),
             aiModalCancel: document.getElementById('ai-modal-cancel'),
             aiModalClear: document.getElementById('ai-modal-clear')
         };
 
-        let saveTimeout = null;
-        let lastOriginalPreview = '';
+        const TONE_LABELS = {
+            'warm-professional': 'Warm & Professional',
+            'short-casual': 'Short & Casual',
+            'formal': 'Formal',
+            'friendly-upbeat': 'Friendly & Upbeat',
+            'dr-doom': 'Dr. Doom Royal'
+        };
 
-        // Initialize app
-        function init() {
-            loadTheme();
-            loadFromStorage();
-            updateAiStatusBadge();
-            bindEvents();
-            renderAll();
+        let lastOriginalPreview = '';
+        let saveTimeout = null;
+
+        // Helper: read active AI provider from localStorage
+        function getAiProvider() {
+            try {
+                const saved = localStorage.getItem(AI_PROVIDER_STORAGE_KEY);
+                return AI_PROVIDERS[saved] ? saved : 'gemini';
+            } catch (err) {
+                return 'gemini';
+            }
         }
 
-        // Helper: read optional Gemini API key from localStorage
-        function getAiApiKey() {
+        // Helper: read optional API key for a given provider (defaults to active provider)
+        function getAiApiKey(provider = getAiProvider()) {
+            const cfg = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
             try {
-                return (localStorage.getItem(AI_KEY_STORAGE_KEY) || '').trim();
+                return (localStorage.getItem(cfg.storageKey) || '').trim();
             } catch (err) {
                 return '';
             }
         }
 
-        // Update badge showing whether AI or Rule-based mode is active
+        // Update badge showing whether AI (and which provider) or Rule-based mode is active
         function updateAiStatusBadge() {
-            const hasKey = Boolean(getAiApiKey());
+            const provider = getAiProvider();
+            const hasKey = Boolean(getAiApiKey(provider));
             if (hasKey) {
                 els.aiStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-                els.aiStatusLabel.textContent = 'AI Ready';
+                els.aiStatusLabel.textContent = `${AI_PROVIDERS[provider].label} Ready`;
             } else {
                 els.aiStatusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
                 els.aiStatusLabel.textContent = 'Rule-based';
             }
+        }
+
+        // Sync modal input label, placeholder, and saved value when switching provider
+        function syncAiModalFields(provider) {
+            const cfg = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
+            els.aiProviderSelect.value = provider;
+            els.aiApiKeyLabel.textContent = cfg.keyLabel;
+            els.aiApiKeyInput.placeholder = cfg.placeholder;
+            els.aiApiKeyInput.value = getAiApiKey(provider);
+        }
+
+        // Optional OpenAI (ChatGPT) API rephraser
+        async function rephraseWithOpenAI(text, toneKey, apiKey) {
+            const toneName = TONE_LABELS[toneKey] || toneKey;
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${apiKey}`
+                },
+                body: JSON.stringify({
+                    model: 'gpt-4o-mini',
+                    messages: [
+                        {
+                            role: 'system',
+                            content: `Rephrase the user's message to match a "${toneName}" tone. Preserve all {{placeholders}} verbatim without removing or renaming them. Return only the rephrased message text.`
+                        },
+                        { role: 'user', content: text }
+                    ]
+                })
+            });
+            if (!response.ok) throw new Error(`OpenAI HTTP ${response.status}`);
+            const result = await response.json();
+            const output = result?.choices?.[0]?.message?.content;
+            if (!output) throw new Error('Empty OpenAI response');
+            return output.trim();
+        }
+
+        // Optional Anthropic (Claude) API rephraser
+        async function rephraseWithClaude(text, toneKey, apiKey) {
+            const toneName = TONE_LABELS[toneKey] || toneKey;
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': apiKey,
+                    'anthropic-version': '2023-06-01',
+                    'anthropic-dangerous-direct-browser-access': 'true'
+                },
+                body: JSON.stringify({
+                    model: 'claude-3-5-haiku-latest',
+                    max_tokens: 1024,
+                    system: `Rephrase the user's message to match a "${toneName}" tone. Preserve all {{placeholders}} verbatim without removing or renaming them. Return only the rephrased message text.`,
+                    messages: [{ role: 'user', content: text }]
+                })
+            });
+            if (!response.ok) throw new Error(`Claude HTTP ${response.status}`);
+            const result = await response.json();
+            const output = result?.content?.[0]?.text;
+            if (!output) throw new Error('Empty Claude response');
+            return output.trim();
         }
 
         // Rule-based fallback rephraser that preserves {{placeholders}}
@@ -904,13 +986,14 @@
             }
         }
 
-        // Main Rephrase handler (uses AI if key exists, otherwise instant rule-based fallback)
+        // Main Rephrase handler (uses active AI provider if key exists, otherwise instant rule-based fallback)
         async function handleRephrase() {
             const currentText = els.previewBox.textContent.trim();
             if (!currentText) return;
 
             const toneKey = els.toneSelect.value;
-            const apiKey = getAiApiKey();
+            const provider = getAiProvider();
+            const apiKey = getAiApiKey(provider);
             lastOriginalPreview = currentText;
 
             els.btnRephrase.disabled = true;
@@ -919,9 +1002,16 @@
 
             try {
                 if (apiKey) {
-                    const aiResult = await rephraseWithGemini(currentText, toneKey, apiKey);
+                    let aiResult;
+                    if (provider === 'openai') {
+                        aiResult = await rephraseWithOpenAI(currentText, toneKey, apiKey);
+                    } else if (provider === 'claude') {
+                        aiResult = await rephraseWithClaude(currentText, toneKey, apiKey);
+                    } else {
+                        aiResult = await rephraseWithGemini(currentText, toneKey, apiKey);
+                    }
                     els.previewBox.textContent = aiResult;
-                    els.rephraseFeedback.textContent = `Rephrased with Gemini AI (${TONE_LABELS[toneKey]}).`;
+                    els.rephraseFeedback.textContent = `Rephrased with ${AI_PROVIDERS[provider].label} (${TONE_LABELS[toneKey]}).`;
                 } else {
                     const localResult = rephraseRuleBased(currentText, toneKey);
                     els.previewBox.textContent = localResult;
@@ -937,7 +1027,7 @@
                 const fallback = rephraseRuleBased(currentText, toneKey);
                 els.previewBox.textContent = fallback;
                 els.btnRevert.classList.remove('hidden');
-                els.rephraseFeedback.textContent = `AI unavailable — used rule-based fallback (${TONE_LABELS[toneKey]}).`;
+                els.rephraseFeedback.textContent = `${AI_PROVIDERS[provider].label} unavailable — used rule-based fallback (${TONE_LABELS[toneKey]}).`;
             } finally {
                 els.btnRephrase.disabled = false;
                 els.rephraseBtnText.textContent = 'Rephrase';
@@ -1269,37 +1359,43 @@
             els.btnRevert.addEventListener('click', () => {
                 if (lastOriginalPreview) {
                     els.previewBox.textContent = lastOriginalPreview;
-                } else {
-                    updatePreview(false);
+                    els.btnRevert.classList.add('hidden');
+                    els.rephraseFeedback.textContent = 'Reverted to original preview.';
                 }
-                els.btnRevert.classList.add('hidden');
-                els.rephraseFeedback.textContent = 'Restored original message.';
             });
 
-            // Optional Gemini API Key Modal
+            // Optional AI API Key Modal (Gemini / ChatGPT / Claude)
             els.btnOpenAiSettings.addEventListener('click', () => {
-                els.aiApiKeyInput.value = getAiApiKey();
+                syncAiModalFields(getAiProvider());
                 els.aiModal.classList.remove('hidden');
                 els.aiModal.classList.add('flex');
+            });
+            els.aiProviderSelect.addEventListener('change', (e) => {
+                syncAiModalFields(e.target.value);
             });
             els.aiModalCancel.addEventListener('click', () => {
                 els.aiModal.classList.add('hidden');
                 els.aiModal.classList.remove('flex');
             });
             els.aiModalClear.addEventListener('click', () => {
-                try { localStorage.removeItem(AI_KEY_STORAGE_KEY); } catch (err) {}
+                const provider = els.aiProviderSelect.value;
+                const cfg = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
+                try { localStorage.removeItem(cfg.storageKey); } catch (err) {}
                 els.aiApiKeyInput.value = '';
                 updateAiStatusBadge();
                 els.aiModal.classList.add('hidden');
                 els.aiModal.classList.remove('flex');
             });
             els.aiModalSave.addEventListener('click', () => {
+                const provider = els.aiProviderSelect.value;
+                const cfg = AI_PROVIDERS[provider] || AI_PROVIDERS.gemini;
                 const key = els.aiApiKeyInput.value.trim();
                 try {
+                    localStorage.setItem(AI_PROVIDER_STORAGE_KEY, provider);
                     if (key) {
-                        localStorage.setItem(AI_KEY_STORAGE_KEY, key);
+                        localStorage.setItem(cfg.storageKey, key);
                     } else {
-                        localStorage.removeItem(AI_KEY_STORAGE_KEY);
+                        localStorage.removeItem(cfg.storageKey);
                     }
                 } catch (err) {}
                 updateAiStatusBadge();
@@ -1367,6 +1463,14 @@
             } catch (err) {
                 console.error('Failed to save templates to storage:', err);
             }
+        }
+
+        function init() {
+            loadTheme();
+            loadFromStorage();
+            updateAiStatusBadge();
+            bindEvents();
+            renderAll();
         }
 
         window.addEventListener('DOMContentLoaded', init);
