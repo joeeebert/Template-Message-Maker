@@ -551,6 +551,8 @@
                                 <button type="button" data-placeholder="{{date}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{date}}</button>
                                 <button type="button" data-placeholder="{{vendor}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{vendor}}</button>
                                 <button type="button" data-placeholder="{{issue}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{issue}}</button>
+                                <button type="button" data-placeholder="{{Work Order #}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{Work Order #}}</button>
+                                <button type="button" data-placeholder="{{Amount}}" class="chip-btn theme-chip text-xs font-medium border px-2.5 py-1 rounded-lg transition-colors">+ {{Amount}}</button>
                             </div>
                         </div>
 
@@ -1067,7 +1069,7 @@
 
         // Extract unique {{placeholder}} names from a string
         function extractPlaceholders(text) {
-            const regex = /\{\{\s*([a-zA-Z0-9_ -]+?)\s*\}\}/g;
+            const regex = /\{\{\s*([a-zA-Z0-9_ #-]+?)\s*\}\}/g;
             const found = [];
             let match;
             while ((match = regex.exec(text)) !== null) {
@@ -1189,7 +1191,7 @@
                 return;
             }
 
-            const result = active.body.replace(/\{\{\s*([a-zA-Z0-9_ -]+?)\s*\}\}/g, (match, rawName) => {
+            const result = active.body.replace(/\{\{\s*([a-zA-Z0-9_ #-]+?)\s*\}\}/g, (match, rawName) => {
                 const key = rawName.trim();
                 const val = state.fieldValues[key];
                 return val && val.trim() !== '' ? val : match;
